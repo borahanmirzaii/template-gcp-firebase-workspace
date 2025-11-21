@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "cinefilm": "cinefilm-platform",
+    "flutty": "expriment-cli",
+    "painpointly": "painpointly-app"
+  }
+}

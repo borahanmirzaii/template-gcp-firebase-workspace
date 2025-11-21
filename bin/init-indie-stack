@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+
+# init-indie-stack.sh
+# Configures the "Indie Stack" for your 3 core projects.
+
+echo "🚀 Initializing Indie Stack Configuration..."
+
+# 1. Add cinefilm-platform to Firebase (if not already)
+echo "------------------------------------------------"
+echo "Checking cinefilm-platform..."
+if firebase projects:list --json | grep -q "cinefilm-platform"; then
+    echo "✅ cinefilm-platform is already a Firebase project."
+else
+    echo "🔥 Adding cinefilm-platform to Firebase..."
+    # This command adds Firebase services to an existing GCP project
+    firebase projects:add cinefilm-platform --y
+fi
+
+# 2. Enable Critical APIs for all 3 projects
+PROJECTS=("cinefilm-platform" "expriment-cli" "gen-lang-client-0847021877")
+
+for PROJ in "${PROJECTS[@]}"; do
+    echo "------------------------------------------------"
+    echo "🔧 Configuring Project: $PROJ"
+    
+    echo "   Enabling APIs (Cloud Run, Firestore, Cloud Build)..."
+    gcloud services enable \
+        run.googleapis.com \
+        firestore.googleapis.com \
+        artifactregistry.googleapis.com \
+        cloudbuild.googleapis.com \
+        secretmanager.googleapis.com \
+        --project="$PROJ"
+        
+    echo "✅ APIs Enabled."
+done
+
+# 3. Setup Local Aliases (.firebaserc)
+echo "------------------------------------------------"
+echo "📝 Updating .firebaserc aliases..."
+cat > .firebaserc <<EOF
+{
+  "projects": {
+    "prod": "cinefilm-platform",
+    "experiments": "expriment-cli",
+    "studio": "gen-lang-client-0847021877"
+  }
+}
+EOF
+echo "✅ Aliases set: prod, experiments, studio"
+
+echo "------------------------------------------------"
+echo "🎉 Stack Initialization Complete!"
+echo "You can now switch contexts using:"
+echo "  firebase use prod"
+echo "  firebase use experiments"

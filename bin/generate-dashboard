@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+
+# generate-dashboard.sh
+# Generates a markdown dashboard with direct links to consoles.
+
+OUTPUT_FILE="docs/project-dashboard.md"
+
+echo "# 🚀 Startup Dashboard" > "$OUTPUT_FILE"
+echo "Generated on: $(date)" >> "$OUTPUT_FILE"
+echo "" >> "$OUTPUT_FILE"
+echo "Here are the direct command centers for your startups." >> "$OUTPUT_FILE"
+echo "" >> "$OUTPUT_FILE"
+
+echo "| Startup | Project ID | Google Cloud Console | Firebase Console | Live Site (Default) |" >> "$OUTPUT_FILE"
+echo "|---------|------------|----------------------|------------------|---------------------|" >> "$OUTPUT_FILE"
+
+# Define our startups
+# Format: "Display Name|ProjectID"
+STARTUPS=(
+    "Cinefilm Tech|cinefilm-platform"
+    "Flutty Store|expriment-cli"
+    "Painpointly|painpointly-app"
+)
+
+for ENTRY in "${STARTUPS[@]}"; do
+    IFS="|" read -r NAME ID <<< "$ENTRY"
+    
+    GCP_URL="https://console.cloud.google.com/home/dashboard?project=$ID"
+    FIREBASE_URL="https://console.firebase.google.com/project/$ID/overview"
+    HOSTING_URL="https://$ID.web.app"
+    
+    echo "| **$NAME** | \`$ID\` | [Open GCP Console]($GCP_URL) | [Open Firebase Console]($FIREBASE_URL) | [Open App]($HOSTING_URL) |" >> "$OUTPUT_FILE"
+done
+
+echo "" >> "$OUTPUT_FILE"
+echo "## ⚡ Quick CLI Contexts" >> "$OUTPUT_FILE"
+echo "Switch between startups in your terminal:" >> "$OUTPUT_FILE"
+echo "\`\`\`bash" >> "$OUTPUT_FILE"
+echo "# Cinefilm" >> "$OUTPUT_FILE"
+echo "firebase use cinefilm" >> "$OUTPUT_FILE"
+echo "" >> "$OUTPUT_FILE"
+echo "# Flutty" >> "$OUTPUT_FILE"
+echo "firebase use flutty" >> "$OUTPUT_FILE"
+echo "" >> "$OUTPUT_FILE"
+echo "# Painpointly" >> "$OUTPUT_FILE"
+echo "firebase use painpointly" >> "$OUTPUT_FILE"
+echo "\`\`\`" >> "$OUTPUT_FILE"
+
+echo "✅ Dashboard generated at $OUTPUT_FILE"

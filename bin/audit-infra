@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+
+# Audit Script for Google Cloud & Firebase Infrastructure
+# Generates a report in docs/audit-report.md
+
+OUTPUT_FILE="docs/audit-report.md"
+mkdir -p docs
+
+echo "# Infrastructure Audit Report" > "$OUTPUT_FILE"
+echo "Generated on: $(date)" >> "$OUTPUT_FILE"
+echo "" >> "$OUTPUT_FILE"
+
+echo "🔍 Starting Audit... this may take a while."
+
+# 1. List all Projects
+echo "## 1. Projects Overview" >> "$OUTPUT_FILE"
+echo "| Project ID | Name | Number |" >> "$OUTPUT_FILE"
+echo "|------------|------|--------|" >> "$OUTPUT_FILE"
+
+# Get projects list
+PROJECTS=$(gcloud projects list --format="csv[no-heading](projectId,name,projectNumber)")
+
+echo "$PROJECTS" | while IFS=, read -r PROJECT_ID NAME PROJECT_NUMBER; do
+    echo "| $PROJECT_ID | $NAME | $PROJECT_NUMBER |" >> "$OUTPUT_FILE"
+done
+
+echo "" >> "$OUTPUT_FILE"
+
+# 2. Detailed Audit per Project
+echo "$PROJECTS" | while IFS=, read -r PROJECT_ID NAME PROJECT_NUMBER; do
+    echo "---------------------------------------------------"
+    echo "Auditing Project: $PROJECT_ID ($NAME)"
+    echo "---------------------------------------------------"
+    
+    echo "## Project: $NAME ($PROJECT_ID)" >> "$OUTPUT_FILE"
+    
+    # Enable the project for commands
+    # We use || true to continue if we don't have permissions
+    
+    # --- Compute Engine ---
+    echo "### Compute Engine Instances" >> "$OUTPUT_FILE"
+    INSTANCES=$(gcloud compute instances list --project="$PROJECT_ID" --format="table(name,zone,status)" 2>/dev/null)
+    if [ -z "$INSTANCES" ]; then
+        echo "_No instances found or API disabled._" >> "$OUTPUT_FILE"
+    else
+        echo '```' >> "$OUTPUT_FILE"
+        echo "$INSTANCES" >> "$OUTPUT_FILE"
+        echo '```' >> "$OUTPUT_FILE"
+    fi
+
+    # --- Cloud Run ---
+    echo "### Cloud Run Services" >> "$OUTPUT_FILE"
+    SERVICES=$(gcloud run services list --project="$PROJECT_ID" --format="table(SERVICE,REGION,URL,LAST_DEPLOYED_BY)" 2>/dev/null)
+    if [ -z "$SERVICES" ]; then
+        echo "_No services found or API disabled._" >> "$OUTPUT_FILE"
+    else
+        echo '```' >> "$OUTPUT_FILE"
+        echo "$SERVICES" >> "$OUTPUT_FILE"
+        echo '```' >> "$OUTPUT_FILE"
+    fi
+
+    # --- Cloud Storage ---
+    echo "### Storage Buckets" >> "$OUTPUT_FILE"
+    BUCKETS=$(gcloud storage ls --project="$PROJECT_ID" 2>/dev/null)
+    if [ -z "$BUCKETS" ]; then
+        echo "_No buckets found or API disabled._" >> "$OUTPUT_FILE"
+    else
+        echo '```' >> "$OUTPUT_FILE"
+        echo "$BUCKETS" >> "$OUTPUT_FILE"
+        echo '```' >> "$OUTPUT_FILE"
+    fi
+    
+    # --- Firebase ---
+    # Check if it's a firebase project
+    echo "### Firebase Apps" >> "$OUTPUT_FILE"
+    FB_APPS=$(firebase apps:list --project="$PROJECT_ID" --json 2>/dev/null)
+    # We just check if the command succeeded and returned an array
+    if [ $? -eq 0 ] && [ "$FB_APPS" != "[]" ]; then
+         # Parse JSON with python (since we have it) or just dump it
+         # Let's just dump a summary using grep/sed for simplicity or python
+         SUMMARY=$(echo "$FB_APPS" | python3 -c "import sys, json; print('\n'.join([f'- {a.get(\"displayName\", \"N/A\")} ({a.get(\"platform\", \"N/A\")})' for a in json.load(sys.stdin)]))" 2>/dev/null)
+         echo "$SUMMARY" >> "$OUTPUT_FILE"
+    else
+        echo "_No Firebase apps found._" >> "$OUTPUT_FILE"
+    fi
+
+    echo "" >> "$OUTPUT_FILE"
+done
+
+echo "✅ Audit Complete! Report saved to $OUTPUT_FILE"

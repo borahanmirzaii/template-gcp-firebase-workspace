@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+
+# rename-and-migrate.sh
+# Implements the renaming strategy for the 3 startups.
+
+echo "🚀 Reorganizing Projects for Startups..."
+
+# 1. Update Display Names
+echo "------------------------------------------------"
+echo "🏷️  Renaming 'cinefilm-platform' -> 'Cinefilm Tech'..."
+gcloud projects update cinefilm-platform --name="Cinefilm Tech"
+
+echo "🏷️  Renaming 'expriment-cli' -> 'Flutty Store'..."
+gcloud projects update expriment-cli --name="Flutty Store"
+
+# 2. Create NEW Project for Painpointly
+# We do this because the old ID was garbage.
+NEW_PROJECT_ID="painpointly-app"
+echo "------------------------------------------------"
+echo "✨ Creating NEW project: $NEW_PROJECT_ID..."
+
+# Check if it exists first
+if gcloud projects describe "$NEW_PROJECT_ID" &>/dev/null; then
+    echo "   Project $NEW_PROJECT_ID already exists."
+else
+    gcloud projects create "$NEW_PROJECT_ID" --name="Painpointly"
+    
+    # Link Billing (Interactive step usually, but we try to auto-link if possible)
+    # We need the Billing Account ID. Let's grab the first active one.
+    BILLING_ACCOUNT=$(gcloud beta billing accounts list --format="value(name)" --filter="open=true" | head -n 1)
+    
+    if [ -n "$BILLING_ACCOUNT" ]; then
+        echo "💳 Linking to Billing Account: $BILLING_ACCOUNT"
+        gcloud beta billing projects link "$NEW_PROJECT_ID" --billing-account="$BILLING_ACCOUNT"
+    else
+        echo "⚠️  No active billing account found. You must link billing manually!"
+    fi
+    
+    # Enable APIs for the new project
+    echo "🔧 Enabling APIs for $NEW_PROJECT_ID..."
+    gcloud services enable \
+        run.googleapis.com \
+        firestore.googleapis.com \
+        artifactregistry.googleapis.com \
+        cloudbuild.googleapis.com \
+        --project="$NEW_PROJECT_ID"
+        
+    # Add to Firebase
+    echo "🔥 Adding to Firebase..."
+    firebase projects:add "$NEW_PROJECT_ID" --y
+fi
+
+# 3. Update .firebaserc
+echo "------------------------------------------------"
+echo "📝 Updating .firebaserc aliases..."
+cat > .firebaserc <<EOF
+{
+  "projects": {
+    "cinefilm": "cinefilm-platform",
+    "flutty": "expriment-cli",
+    "painpointly": "painpointly-app"
+  }
+}
+EOF
+
+echo "✅ Done! New Aliases:"
+echo "  firebase use cinefilm"
+echo "  firebase use flutty"
+echo "  firebase use painpointly"

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+
+# Check if glow is installed
+if ! command -v glow &> /dev/null; then
+    echo "Error: 'glow' is not installed. Please install it (brew install glow)."
+    exit 1
+fi
+
+echo "========================================"
+echo "   GCloud & Firebase Mastery Library    "
+echo "========================================"
+echo "1. Google Cloud CLI Mastery"
+echo "2. Firebase CLI Mastery"
+echo "3. Integration Scenarios"
+echo "q. Quit"
+echo "========================================"
+read -p "Select a guide to read [1-3]: " choice
+
+case $choice in
+    1)
+        glow docs/gcloud-mastery.md -p
+        ;;
+    2)
+        glow docs/firebase-mastery.md -p
+        ;;
+    3)
+        glow docs/integration-scenarios.md -p
+        ;;
+    q)
+        echo "Exiting."
+        exit 0
+        ;;
+    *)
+        echo "Invalid choice."
+        exit 1
+        ;;
+esac

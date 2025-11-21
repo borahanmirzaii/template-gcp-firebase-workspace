@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+
+INPUT_FILE="projects-to-delete.txt"
+
+if [ ! -f "$INPUT_FILE" ]; then
+    echo "Error: $INPUT_FILE not found. Run ./bin/identify-unbilled first."
+    exit 1
+fi
+
+COUNT=$(wc -l < "$INPUT_FILE" | tr -d ' ')
+
+echo "⚠️  WARNING: YOU ARE ABOUT TO DELETE $COUNT PROJECTS."
+echo "These projects will be permanently removed:"
+cat "$INPUT_FILE"
+echo "------------------------------------------------"
+read -p "Are you ABSOLUTELY sure? Type 'DELETE' to confirm: " CONFIRM
+
+if [ "$CONFIRM" == "DELETE" ]; then
+    while read -r LINE; do
+        # Extract ID (first word)
+        PROJECT_ID=$(echo "$LINE" | awk '{print $1}')
+        echo "🗑️  Deleting $PROJECT_ID..."
+        gcloud projects delete "$PROJECT_ID" --quiet
+    done < "$INPUT_FILE"
+    echo "✅ Cleanup complete."
+else
+    echo "❌ Operation cancelled."
+fi

@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+
+# Advanced Infrastructure Audit
+# Checks Billing, Enabled APIs, and Core Resources
+
+OUTPUT_FILE="docs/infra-state-report.md"
+mkdir -p docs
+
+echo "# 🏗️ Google Cloud Infrastructure State Report" > "$OUTPUT_FILE"
+echo "Generated on: $(date)" >> "$OUTPUT_FILE"
+echo "" >> "$OUTPUT_FILE"
+
+echo "🔍 Fetching Billing Accounts..."
+BILLING_ACCOUNTS=$(gcloud beta billing accounts list --format="csv[no-heading](name,displayName,open)")
+echo "## 💳 Billing Accounts" >> "$OUTPUT_FILE"
+if [ -z "$BILLING_ACCOUNTS" ]; then
+    echo "_No billing accounts found (or no permission)._" >> "$OUTPUT_FILE"
+else
+    echo "| Account ID | Name | Open? |" >> "$OUTPUT_FILE"
+    echo "|------------|------|-------|" >> "$OUTPUT_FILE"
+    echo "$BILLING_ACCOUNTS" | while IFS=, read -r ID NAME OPEN; do
+        echo "| $ID | $NAME | $OPEN |" >> "$OUTPUT_FILE"
+    done
+fi
+echo "" >> "$OUTPUT_FILE"
+
+echo "🔍 analyzing Projects..."
+# Get list of projects
+PROJECTS=$(gcloud projects list --format="csv[no-heading](projectId,name,projectNumber)")
+
+echo "## 📦 Projects Status" >> "$OUTPUT_FILE"
+echo "| Project Name | ID | Billing Linked? | Key APIs Enabled |" >> "$OUTPUT_FILE"
+echo "|--------------|----|-----------------|------------------|" >> "$OUTPUT_FILE"
+
+echo "$PROJECTS" | while IFS=, read -r PROJECT_ID NAME PROJECT_NUMBER; do
+    echo "Scanning $PROJECT_ID..."
+    
+    # Check Billing Link
+    BILLING_INFO=$(gcloud beta billing projects describe "$PROJECT_ID" --format="value(billingEnabled)" 2>/dev/null)
+    if [ "$BILLING_INFO" == "True" ]; then
+        BILLING_STATUS="✅ Yes"
+    else
+        BILLING_STATUS="❌ No"
+    fi
+
+    # Check Key APIs (Proxy for what the project is used for)
+    # We check for a few heavy hitters: compute, run, firestore, aiplatform
+    APIS=$(gcloud services list --project="$PROJECT_ID" --enabled --format="value(config.name)" 2>/dev/null)
+    
+    KEY_SERVICES=""
+    if echo "$APIS" | grep -q "compute.googleapis.com"; then KEY_SERVICES="${KEY_SERVICES}Compute, "; fi
+    if echo "$APIS" | grep -q "run.googleapis.com"; then KEY_SERVICES="${KEY_SERVICES}CloudRun, "; fi
+    if echo "$APIS" | grep -q "firestore.googleapis.com"; then KEY_SERVICES="${KEY_SERVICES}Firestore, "; fi
+    if echo "$APIS" | grep -q "aiplatform.googleapis.com"; then KEY_SERVICES="${KEY_SERVICES}VertexAI, "; fi
+    
+    if [ -z "$KEY_SERVICES" ]; then KEY_SERVICES="Basic/None"; fi
+
+    echo "| $NAME | $PROJECT_ID | $BILLING_STATUS | $KEY_SERVICES |" >> "$OUTPUT_FILE"
+done
+
+echo "" >> "$OUTPUT_FILE"
+echo "✅ Analysis Complete. Report saved to $OUTPUT_FILE"

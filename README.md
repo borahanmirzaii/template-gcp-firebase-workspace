@@ -1,41 +1,40 @@
-# Google Cloud & Firebase CLI Mastery Workspace
+# 🚀 Google Cloud & Firebase Mastery Workspace
 
-This repository contains a comprehensive guide and workspace for mastering the `gcloud` and `firebase` CLI tools, tailored for Tech Leads and Architects.
+Welcome to your personal command center for mastering Google Cloud Platform (GCP) and Firebase. This workspace contains learning guides, audit reports, and tools to manage your infrastructure.
 
-## 📚 Documentation
+## 🎯 Quick Access
+*   **[📊 Project Dashboard](./docs/project-dashboard.md)** - Direct links to all your startup consoles (GCP, Firebase, Live Sites)
 
-1.  **[Google Cloud CLI (`gcloud`) Mastery](./docs/gcloud-mastery.md)**
-    *   Advanced Configuration & Context Switching
-    *   IAM & Security Management
-    *   Automation, Scripting, and Filtering
-    *   Compute, Storage, and Observability
+## 🌟 Featured Guide
+*   **[🛡️ The Solo Builder's Guide to GCP](./docs/solo-builder-guide.md)**
+    *   **New!** Tailored advice for indie hackers. Covers the "Indie Stack" (Cloud Run + Firebase), critical security fixes (Backup Admin), and cost control.
 
-2.  **[Firebase CLI Mastery](./docs/firebase-mastery.md)**
-    *   Project Aliases & Multi-Environment Setup
-    *   Local Emulator Suite (The "Golden Path" for dev)
-    *   Cloud Functions & Hosting Management
-    *   CI/CD Integration
+## 📚 Learning & Mastery Guides
+Start here to build your mental model and command-line skills.
 
-3.  **[Integration Scenarios](./docs/integration-scenarios.md)**
-    *   Bridging GCP Infrastructure with Firebase App Layer
-    *   Cloud Run behind Firebase Hosting
-    *   Advanced IAM for Functions
-    *   Secret Management
+*   **[🔰 GCP & Firebase 101: The Missing Manual](./docs/gcp-firebase-101.md)**
+    *   *Start here!* Understand the hierarchy (Org > Folder > Project), Billing, and IAM.
+*   **[☁️ Google Cloud CLI (`gcloud`) Mastery](./docs/gcloud-mastery.md)**
+    *   Advanced configuration, security, and automation patterns.
+*   **[🔥 Firebase CLI Mastery](./docs/firebase-mastery.md)**
+    *   Local emulation, hosting, and multi-environment workflows.
+*   **[🔗 Integration Scenarios](./docs/integration-scenarios.md)**
+    *   How to bridge the gap: Cloud Run + Hosting, Advanced IAM, Secrets.
 
-## 🛠 Quick Setup
+## 🔎 Infrastructure Audits
+Reports generated from your actual environment.
 
-**Prerequisites:**
-- `gcloud` SDK installed
-- `firebase-tools` installed (`npm install -g firebase-tools`)
+*   **[🏗️ Infrastructure State Report](./docs/infra-state-report.md)**
+    *   **Latest Snapshot:** Shows which projects are Active vs. Zombies, Billing status, and enabled APIs.
+*   **[📜 Detailed Audit Report](./docs/audit-report.md)**
+    *   Raw list of resources found in your projects.
 
-**Verify Installation:**
-```bash
-gcloud --version
-firebase --version
-```
+## 🛠️ Workspace Tools
+Scripts included in this repo to help you manage things.
 
-## 🚀 Philosophy for Tech Leads
-- **CLI First:** The Console is for exploring; the CLI is for engineering.
-- **Script Everything:** If you run it twice, put it in a script.
-- **Emulate Locally:** Reduce feedback loops by using the Firebase Emulator Suite.
-- **Secure by Design:** Use IAM and Service Accounts correctly from day one.
+*   `./bin/audit-state` - Generates the Infrastructure State Report.
+*   `./bin/audit-infra` - Generates the Detailed Audit Report.
+*   `./bin/read-docs` - Interactive CLI menu to read these docs in the terminal.
+
+---
+*This index is automatically updated as we add more resources.*

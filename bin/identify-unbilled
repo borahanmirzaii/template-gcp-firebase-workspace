@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+
+# cleanup-unbilled.sh
+# Identifies and optionally deletes projects that are NOT linked to a billing account.
+
+OUTPUT_FILE="projects-to-delete.txt"
+echo "🔍 Scanning for unbilled projects..."
+
+# Get all projects
+PROJECTS=$(gcloud projects list --format="csv[no-heading](projectId,name)")
+
+# Empty the file
+> "$OUTPUT_FILE"
+
+COUNT=0
+
+echo "$PROJECTS" | while IFS=, read -r PROJECT_ID NAME; do
+    # Check billing
+    BILLING_ENABLED=$(gcloud beta billing projects describe "$PROJECT_ID" --format="value(billingEnabled)" 2>/dev/null)
+    
+    if [ "$BILLING_ENABLED" != "True" ]; then
+        echo "$PROJECT_ID ($NAME)" >> "$OUTPUT_FILE"
+        echo "❌ Candidate for deletion: $PROJECT_ID ($NAME)"
+    else
+        echo "✅ Keeping (Billed): $PROJECT_ID ($NAME)"
+    fi
+done
+
+echo ""
+echo "------------------------------------------------"
+echo "Scan Complete."
+if [ -s "$OUTPUT_FILE" ]; then
+    COUNT=$(wc -l < "$OUTPUT_FILE" | tr -d ' ')
+    echo "⚠️  Found $COUNT projects that are NOT billed."
+    echo "List saved to: $OUTPUT_FILE"
+    echo "To delete them, run: ./bin/delete-projects-from-file"
+else
+    echo "🎉 No unbilled projects found!"
+fi
