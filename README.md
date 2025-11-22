@@ -1,5 +1,9 @@
 # 🚀 Google Cloud & Firebase Mastery Workspace
 
+> Google Cloud Platform and Firebase mastery workspace. Learning guides, infrastructure audits, and management tools for GCP and Firebase.
+
+![Template](https://img.shields.io/badge/template-infrastructure-blue?style=flat-square)
+
 Welcome to your personal command center for mastering Google Cloud Platform (GCP) and Firebase. This workspace contains learning guides, audit reports, and tools to manage your infrastructure.
 
 ## 🎯 Quick Access
